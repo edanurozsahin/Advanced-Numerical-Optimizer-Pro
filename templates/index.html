@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Numerical Optimizer Pro</title>
+    <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00f2fe;
+            --primary-hover: #4facfe;
+            --text-main: #ffffff;
+            --text-muted: #a0aec0;
+            --glass-bg: rgba(25, 25, 35, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --success: #00e676;
+        }
+
+        body { 
+            font-family: 'Outfit', sans-serif; 
+            margin: 0; 
+            display: flex; 
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            /* Dinamik, modern arka plan */
+            background: linear-gradient(-45deg, #0f2027, #203a43, #2c5364, #0f2027);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Glassmorphism Sidebar */
+        .sidebar { 
+            width: 340px; 
+            background: var(--glass-bg); 
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-right: 1px solid var(--glass-border);
+            padding: 30px 25px; 
+            overflow-y: auto;
+            z-index: 10;
+        }
+        
+        .sidebar h2 { margin-top: 0; font-weight: 700; color: #fff; font-size: 26px; letter-spacing: 0.5px; text-shadow: 0 0 10px rgba(0, 242, 254, 0.3);}
+        .sidebar p { color: var(--primary); font-size: 14px; margin-bottom: 30px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;}
+
+        .form-group { margin-bottom: 18px; }
+        label { display: block; font-weight: 400; margin-bottom: 8px; font-size: 13px; color: #cbd5e0; letter-spacing: 0.5px;}
+        input, select { 
+            width: 100%; padding: 12px; 
+            border: 1px solid var(--glass-border); 
+            background-color: rgba(0, 0, 0, 0.3);
+            color: white;
+            border-radius: 8px; 
+            box-sizing: border-box; 
+            font-family: 'Outfit', sans-serif;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 15px rgba(0, 242, 254, 0.2); }
+        
+        .checkbox-label { display: flex; align-items: center; font-weight: 300; cursor: pointer; color: #cbd5e0;}
+        .checkbox-label input { width: auto; margin-right: 10px; cursor: pointer; }
+
+        button { 
+            width: 100%; padding: 16px; 
+            background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%); 
+            color: #000; border: none; border-radius: 8px; 
+            cursor: pointer; font-size: 16px; font-weight: 700; 
+            margin-top: 20px; transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.4);
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+        button:hover { transform: translateY(-2px); box-shadow: 0 0 30px rgba(0, 242, 254, 0.6); }
+
+        .badge { 
+            margin-top: 25px; padding: 15px; 
+            background-color: rgba(0, 230, 118, 0.1); 
+            border: 1px solid rgba(0, 230, 118, 0.3);
+            border-radius: 8px;
+            display: none; font-size: 14px; color: #fff; font-weight: 400;
+        }
+
+        /* Main Content & Glass Cards */
+        .main-content { flex-grow: 1; padding: 30px; overflow-y: auto; }
+        .grid-container { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-bottom: 25px; }
+
+        .card { 
+            background: var(--glass-bg); 
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px; 
+            padding: 20px; 
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+        
+        .card-full { grid-column: span 2; }
+        
+        h3 { margin-top: 0; color: #fff; font-weight: 400; font-size: 18px; margin-bottom: 20px; border-bottom: 1px solid var(--glass-border); padding-bottom: 15px; letter-spacing: 1px;}
+
+        /* Modern Dark Table */
+        .table-wrapper { max-height: 300px; overflow-y: auto; border-radius: 8px; }
+        table { width: 100%; border-collapse: collapse; text-align: center; font-size: 14px; }
+        th, td { padding: 15px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+        th { background-color: rgba(0,0,0,0.4); position: sticky; top: 0; z-index: 1; color: var(--primary); font-weight: 600; text-transform: uppercase; font-size: 12px; letter-spacing: 1px;}
+        tr:hover { background-color: rgba(255, 255, 255, 0.05); }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px;}
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.4); }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>OptiCore AI</h2>
+        <p>Numerical Analysis Engine</p>
+        
+        <div class="form-group">
+            <label for="funcType">Target Mathematical Model</label>
+            <select id="funcType" onchange="updateStartCoords()">
+                <option value="bowl">Standard Bowl (x² + y²)</option>
+                <option value="rosenbrock">Rosenbrock Valley (Hard)</option>
+                <option value="saddle">Saddle Point (x² - y²)</option>
+            </select>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div class="form-group"><label for="startX">Start X</label><input type="number" id="startX" value="4.0" step="0.1"></div>
+            <div class="form-group"><label for="startY">Start Y</label><input type="number" id="startY" value="4.0" step="0.1"></div>
+        </div>
+        
+        <div class="form-group"><label for="learningRate">Initial Learning Rate (α)</label><input type="number" id="learningRate" value="0.1" step="0.01"></div>
+        
+        <div class="form-group" style="margin: 20px 0;">
+            <label class="checkbox-label"><input type="checkbox" id="adaptiveLR"> Enable Adaptive Learning Rate</label>
+        </div>
+
+        <div class="form-group"><label for="stepSize">Derivative Step Size (h)</label><input type="number" id="stepSize" value="0.01" step="0.001"></div>
+        
+        <div class="form-group">
+            <label for="method">Differentiation Scheme</label>
+            <select id="method">
+                <option value="central">Central Difference (High Precision)</option>
+                <option value="forward">Forward Difference</option>
+                <option value="backward">Backward Difference</option>
+            </select>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div class="form-group"><label for="tolerance">Tolerance (ε)</label><input type="number" id="tolerance" value="0.001" step="0.001"></div>
+            <div class="form-group"><label for="maxIter">Max Iterations</label><input type="number" id="maxIter" value="100"></div>
+        </div>
+
+        <button onclick="runOptimization()">Initialize</button>
+
+        <div id="statusBadge" class="badge">
+            <div id="execTimeVal" style="color: var(--success); font-weight: 600;"></div>
+            <div id="stopReasonVal" style="margin-top: 8px; color: #cbd5e0; font-size: 12px; letter-spacing: 0.5px;"></div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="grid-container">
+            <div class="card">
+                <h3>3D Topology & Trajectory</h3>
+                <div id="plot3DDiv" style="width: 100%; height: 350px;"></div>
+            </div>
+            <div class="card">
+                <h3>2D Contour Mapping</h3>
+                <div id="plotContourDiv" style="width: 100%; height: 350px;"></div>
+            </div>
+            <div class="card card-full">
+                <h3>Cost Function Convergence</h3>
+                <div id="plot2DDiv" style="width: 100%; height: 280px;"></div>
+            </div>
+            <div class="card card-full">
+                <h3>Iteration History Ledger</h3>
+                <div class="table-wrapper">
+                    <table id="dataTable">
+                        <thead>
+                            <tr>
+                                <th>Step</th><th>X Coordinate</th><th>Y Coordinate</th><th>Cost Objective (f)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateStartCoords() {
+            const func = document.getElementById('funcType').value;
+            if (func === 'rosenbrock') {
+                document.getElementById('startX').value = -1.5;
+                document.getElementById('startY').value = 1.5;
+                document.getElementById('learningRate').value = 0.001; 
+            } else {
+                document.getElementById('startX').value = 4.0;
+                document.getElementById('startY').value = 4.0;
+                document.getElementById('learningRate').value = 0.1;
+            }
+            renderEmptyPlots();
+        }
+
+        function getSurfaceData(funcType) {
+            let x_vals = [], y_vals = [], z_vals = [];
+            let min_val = (funcType === 'rosenbrock') ? -2 : -5;
+            let max_val = (funcType === 'rosenbrock') ? 2 : 5;
+            let step = (funcType === 'rosenbrock') ? 0.1 : 0.2;
+
+            for (let i = min_val; i <= max_val; i += step) { x_vals.push(i); y_vals.push(i); }
+            for (let i = 0; i < y_vals.length; i++) {
+                let z_row = [];
+                for (let j = 0; j < x_vals.length; j++) {
+                    let x = x_vals[j], y = y_vals[i], z = 0;
+                    if (funcType === 'rosenbrock') z = Math.pow(1 - x, 2) + 100 * Math.pow(y - Math.pow(x, 2), 2);
+                    else if (funcType === 'saddle') z = Math.pow(x, 2) - Math.pow(y, 2);
+                    else z = Math.pow(x, 2) + Math.pow(y, 2);
+                    z_row.push(z);
+                }
+                z_vals.push(z_row);
+            }
+            return { x_vals, y_vals, z_vals };
+        }
+
+        const layoutTheme = {
+            paper_bgcolor: 'rgba(0,0,0,0)',
+            plot_bgcolor: 'rgba(0,0,0,0)',
+            font: { family: 'Outfit', color: '#cbd5e0' },
+            xaxis: { gridcolor: 'rgba(255,255,255,0.1)', zerolinecolor: 'rgba(255,255,255,0.2)' },
+            yaxis: { gridcolor: 'rgba(255,255,255,0.1)', zerolinecolor: 'rgba(255,255,255,0.2)' }
+        };
+
+        const sceneTheme = {
+            xaxis: { gridcolor: 'rgba(255,255,255,0.1)', backgroundcolor: 'rgba(0,0,0,0)', showbackground: false },
+            yaxis: { gridcolor: 'rgba(255,255,255,0.1)', backgroundcolor: 'rgba(0,0,0,0)', showbackground: false },
+            zaxis: { gridcolor: 'rgba(255,255,255,0.1)', backgroundcolor: 'rgba(0,0,0,0)', showbackground: false }
+        };
+
+        async function runOptimization() {
+            const btn = document.querySelector('button');
+            btn.innerText = "Processing...";
+            btn.style.opacity = "0.7";
+
+            const payload = {
+                func_type: document.getElementById('funcType').value,
+                start_x: parseFloat(document.getElementById('startX').value),
+                start_y: parseFloat(document.getElementById('startY').value),
+                learning_rate: parseFloat(document.getElementById('learningRate').value),
+                h: parseFloat(document.getElementById('stepSize').value),
+                method: document.getElementById('method').value,
+                tolerance: parseFloat(document.getElementById('tolerance').value),
+                max_iter: parseInt(document.getElementById('maxIter').value),
+                adaptive: document.getElementById('adaptiveLR').checked
+            };
+
+            const response = await fetch('/api/optimize', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+            const data = await response.json();
+            const path = data.path;
+
+            document.getElementById('statusBadge').style.display = 'block';
+            document.getElementById('execTimeVal').innerText = `⏱️ Exec Time: ${data.execution_time_ms} ms`;
+            document.getElementById('stopReasonVal').innerText = `STATUS: ${data.stop_reason}`;
+
+            const surfaceData = getSurfaceData(payload.func_type);
+
+            const traceSurface = { z: surfaceData.z_vals, x: surfaceData.x_vals, y: surfaceData.y_vals, type: 'surface', colorscale: 'Electric', opacity: 0.7, showscale: false };
+            const tracePath3D = { x: path.map(p => p.x), y: path.map(p => p.y), z: path.map(p => p.z), mode: 'lines+markers', type: 'scatter3d', marker: { color: '#00f2fe', size: 5 }, line: { color: '#00f2fe', width: 5 }};
+            Plotly.newPlot('plot3DDiv', [traceSurface, tracePath3D], { ...layoutTheme, scene: sceneTheme, margin: {l: 0, r: 0, b: 0, t: 0} });
+
+            const traceContour = { z: surfaceData.z_vals, x: surfaceData.x_vals, y: surfaceData.y_vals, type: 'contour', colorscale: 'Electric' };
+            const tracePath2D = { x: path.map(p => p.x), y: path.map(p => p.y), mode: 'lines+markers', type: 'scatter', marker: { color: '#00f2fe', size: 6, line: {color: 'white', width: 1} }, line: { color: '#00f2fe', width: 2 }};
+            Plotly.newPlot('plotContourDiv', [traceContour, tracePath2D], { ...layoutTheme, margin: {l: 30, r: 30, b: 30, t: 10} });
+
+            const errorTrace = { x: path.map(p => p.step), y: path.map(p => p.z), mode: 'lines+markers', type: 'scatter', marker: { color: '#00f2fe' }, line: { color: '#00f2fe', width: 2 }, fill: 'tozeroy', fillcolor: 'rgba(0, 242, 254, 0.1)' };
+            Plotly.newPlot('plot2DDiv', [errorTrace], { ...layoutTheme, margin: {l: 40, r: 20, b: 30, t: 10} });
+
+            const tableBody = document.getElementById('tableBody');
+            tableBody.innerHTML = '';
+            path.forEach(p => {
+                let color = p.z < 0.1 ? 'var(--success)' : 'var(--text-main)';
+                let row = `<tr><td>${p.step}</td><td>${p.x}</td><td>${p.y}</td><td style="font-weight: 600; color: ${color};">${p.z}</td></tr>`;
+                tableBody.innerHTML += row;
+            });
+
+            btn.innerText = "Initialize";
+            btn.style.opacity = "1";
+        }
+
+        function renderEmptyPlots() {
+            const funcType = document.getElementById('funcType').value;
+            const surfaceData = getSurfaceData(funcType);
+            Plotly.newPlot('plot3DDiv', [{ z: surfaceData.z_vals, x: surfaceData.x_vals, y: surfaceData.y_vals, type: 'surface', colorscale: 'Electric', showscale: false }], { ...layoutTheme, scene: sceneTheme, margin: {l: 0, r: 0, b: 0, t: 0} });
+            Plotly.newPlot('plotContourDiv', [{ z: surfaceData.z_vals, x: surfaceData.x_vals, y: surfaceData.y_vals, type: 'contour', colorscale: 'Electric' }], { ...layoutTheme, margin: {l: 30, r: 30, b: 30, t: 10} });
+        }
+
+        window.onload = renderEmptyPlots;
+    </script>
+</body>
+</html>
